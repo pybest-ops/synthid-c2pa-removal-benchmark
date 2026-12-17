@@ -7,23 +7,29 @@ Most online discussions blur two very different provenance mechanisms:
 1. **C2PA / EXIF / XMP Metadata** — container headers attached beside the media bytes (e.g., `JUMBF`, `urn:c2pa`, `trainedAlgorithmicMedia`). Stripping them is **100% deterministic** and requires zero pixel distortion.
 2. **Invisible Pixel / Frame / Audio Watermarks (Google SynthID)** — frequency-domain and spectrogram patterns embedded directly inside decoded pixels, video frames, and audio waveforms. Standard metadata stripping, cropping, JPEG re-saving, and FFmpeg re-encoding leave SynthID intact.
 
-Full live report with 100% zoom crops and audio spectrograms: **[removesynthid.app/benchmarks](https://removesynthid.app/benchmarks)**.
+Full live report with 100% zoom crops, audio spectrograms, and side-by-side tool comparison:
+- **Reproducible Lab Benchmarks**: [removesynthid.app/benchmarks](https://removesynthid.app/benchmarks)
+- **Feature × Brand Tool Comparison**: [removesynthid.app/best-synthid-removers](https://removesynthid.app/best-synthid-removers)
+- **Free Local Tools**: [C2PA Remover (`/c2pa-remover`)](https://removesynthid.app/c2pa-remover) · [Provenance Detector (`/synthid-detector`)](https://removesynthid.app/synthid-detector) · [Audio SynthID Remover (`/remove-synthid-from-audio`)](https://removesynthid.app/remove-synthid-from-audio) · [Video SynthID Remover (`/remove-synthid-from-video`)](https://removesynthid.app/remove-synthid-from-video)
 
 ---
 
 ## 1. 2026 SynthID & C2PA Tooling Comparison
 
-*Based on publicly documented features and pricing as of December 2026. Pricing and limits change frequently — open a PR if any row is outdated.*
+*Every competitor specification below was verified directly from live official product and pricing pages on December 16–17, 2026. Pricing and limits change frequently — open a PR if any row is outdated.*
 
-| Tool | Scope | Processing Model | Free Tier | Sign-In Required? | Best Suited For |
-| --- | --- | --- | --- | --- | --- |
-| **[ExifTool](https://exiftool.org/)** (CLI) | C2PA / EXIF / XMP metadata only | 100% local CLI | Free & open source | No | Lossless batch metadata stripping for photographers & pipelines (does not alter SynthID pixels) |
-| **[c2patool](https://opensource.contentauthenticity.org/)** (CAI CLI) | C2PA inspect & sign | 100% local CLI | Free & open source | No | Cryptographic C2PA manifest inspection and signing |
-| **[Content Credentials Verify](https://verify.contentauthenticity.org/)** | C2PA verification | Web verifier | Free | No | Official deterministic check that a C2PA manifest exists or has been removed |
-| **[Google Gemini / SynthID Detector](https://gemini.google.com/)** | Official SynthID verification | Google cloud | Free | Google account | Ground-truth verification of pixel, video frame, and SynthID Audio watermarks |
-| **[RemoveSynthID.app](https://removesynthid.app)** | C2PA + SynthID (Images, Video 1–60s, Audio ≤5 min) | Hybrid: **100% local** scanning & `/c2pa-remover`; **ephemeral encrypted cloud** for full SynthID reconstruction | Unlimited local scan + unlimited local C2PA strip + 1st full image removal free; paid packs from $4.90 / plans from $9/mo ($1 1-day trial) | Only for paid/full SynthID downloads | Creators who want free local C2PA cleanup when metadata is the only issue, plus verified video+audio (up to 60s) & image SynthID removal |
-| **RemoveSynthID.io** | C2PA + SynthID (Images & Video ≤30s) | Web service | Free scan + 1st free image; paid plans/packs | Yes for downloads | Short clips (≤30s) and image watermark cleanup |
-| **Photoshop / Lightroom Export Settings** | Prevent writing Adobe C2PA | Local desktop app | Included with Adobe CC | Adobe ID | Preventing new false-positive "AI Info" tags on lightly retouched real photos |
+| Tool | Media Scope | Video & Audio SynthID | Processing & Privacy Model | Free Tier & Paid Pricing | Public Reproducible Proof | Best Suited For |
+| --- | --- | --- | --- | --- | --- | --- |
+| **[RemoveSynthID.app](https://removesynthid.app)** | Images (≤10/batch, 50 MB), Video (1–60s, 100 MB), Audio (≤5 min, 30 MB) | **Yes — Veo video frames (≤60s) + neural vocoder audio (≤5 min)**, verified clear on Gemini | Hybrid: **100% browser-local** scan & `/c2pa-remover`; **ephemeral encrypted cloud** for full SynthID reconstruction (images in memory; video/audio auto-deleted within 2h) | Unlimited local scan & C2PA strip + 1st full image free; never-expiring packs from **$4.90** (120 cr = 30 images, ~$0.16/img); plans from **$9/mo** (600 cr = 150 images, $1 1-day trial) | **Yes** — raw SHA-256 before/after files, 18 ablation runs, PSNR/SSIM/VMAF & FFmpeg script | Creators needing verified 60s Veo video + audio + image SynthID removal plus free local C2PA stripping |
+| **RemoveSynth** (`removesynth.com`) | Images, Video & Audio advertised (PNG/JPG/WebP ≤50 MB) | Advertised for video & audio; no published verifier runs | Homepage states both "Runs locally in your browser" and "processed on our server" (files deleted after processing) | Free early access, no sign-up required; paid Pro plans listed as coming soon | No public SHA-256 pairs or PSNR/SSIM/VMAF metrics | Quick free trials on non-sensitive images during early access (verify output externally) |
+| **SynthIDX** (`synthidx.com`) | Images, Video (visible marks & metadata), AI Detectors, Metadata tools | **No** — homepage explicitly notes *"Video SynthID stays in the clip"*; no standalone SynthID Audio remover | Cloud GPU-tier regeneration for full image passes + CPU-tier metadata/detection tools | Free account includes 100 credits (1 image removal); one-time packs from **$6.90 promo / $9.90 reg** (2,000 cr = 20 images, ~$0.35–$0.50/img) | Publishes `/about` methodology & failure notes; no downloadable SHA-256 test pairs or FFmpeg scores | Users wanting visible logo removal + image SynthID + AI detection in one credit-pack toolkit |
+| **RemoveSynthID.io** | Images, Video (≤30s), Audio (≤5 min) | Video capped at **30s** (15 cr/s); audio method unstated | Cloud web service | Free scan + 1st free image; subscription-based pricing | No public SHA-256 test pairs or detector ablation data | Short clips (≤30s) when a subscription fits |
+| **synthidremover.dev** | Images only (JPG/PNG/WebP ≤25 MB) | No video or audio support | Browser-local processing | Free browser tool | No published detector ablation study | Browser-only image experiments |
+| **[ExifTool](https://exiftool.org/)** (CLI) | C2PA / EXIF / XMP metadata only | Metadata only (does not alter pixel/frame/audio SynthID) | 100% local CLI | Free & open source (no account) | Open source | Lossless batch metadata stripping for photographers & automated pipelines |
+| **[Content Credentials Verify](https://verify.contentauthenticity.org/)** | C2PA verification | Does not detect SynthID | Web verifier (CAI) | Free (no account) | Official C2PA standard verifier | Deterministic proof that C2PA manifests exist or were removed |
+| **[Google Gemini / SynthID Detector](https://gemini.google.com/)** | Official SynthID verification (Images, Video, Audio) | Ground-truth check for frames & SynthID Audio separately | Google cloud | Free (Google account) | Official Google verifier | Independent ground-truth verification before & after running any removal tool |
+
+> See the full feature matrix and official source links at **[removesynthid.app/best-synthid-removers](https://removesynthid.app/best-synthid-removers)** (including `Humanize AI` and `Unmade with AI`).
 
 ---
 
